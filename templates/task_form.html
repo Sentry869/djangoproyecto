@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ heading }}</h1>
+<form method="post">{% csrf_token %}
+  {{ form.as_p }}<button class="btn btn-primary">Guardar</button>
+</form>
+{% if task %}
+  {% if not task.datecompleted %}
+  <form method="post" action="{% url 'complete_task' task.id %}" class="mt-2">
+    {% csrf_token %}<button class="btn btn-success">Completar</button>
+  </form>{% endif %}
+  <form method="post" action="{% url 'delete_task' task.id %}" class="mt-2"
+        onsubmit="return confirm('¿Eliminar esta tarea?')">
+    {% csrf_token %}<button class="btn btn-danger">Eliminar</button>
+  </form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Gestor de tareas personales</h1>
+<p>Regístrate o inicia sesión para organizar tus tareas.</p>
+<a class="btn btn-primary" href="{% url 'signup' %}">Crear cuenta</a>
+<a class="btn btn-outline-primary" href="{% url 'signin' %}">Ingresar</a>
+{% endblock %}
