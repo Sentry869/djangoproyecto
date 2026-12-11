@@ -1,17 +1,62 @@
 {% extends 'base.html' %}
 {% block content %}
-<h1>{{ heading }}</h1>
-<form method="post">{% csrf_token %}
-  {{ form.as_p }}<button class="btn btn-primary">Guardar</button>
-</form>
-{% if task %}
-  {% if not task.datecompleted %}
-  <form method="post" action="{% url 'complete_task' task.id %}" class="mt-2">
-    {% csrf_token %}<button class="btn btn-success">Completar</button>
-  </form>{% endif %}
-  <form method="post" action="{% url 'delete_task' task.id %}" class="mt-2"
-        onsubmit="return confirm('¿Eliminar esta tarea?')">
-    {% csrf_token %}<button class="btn btn-danger">Eliminar</button>
-  </form>
-{% endif %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-4">{{ heading }}</h1>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% for field in form %}
+            {% if field.name == 'important' %}
+              <div class="form-check mb-3">
+                {{ field }}
+                <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+              </div>
+            {% else %}
+              <div class="mb-3">
+                <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+              </div>
+            {% endif %}
+          {% endfor %}
+          <button class="btn btn-primary w-100">Guardar</button>
+        </form>
+        {% if task %}
+          <hr class="my-4">
+          <div class="d-grid gap-2">
+            {% if not task.datecompleted %}
+              <form method="post" action="{% url 'complete_task' task.id %}">
+                {% csrf_token %}<button class="btn btn-success w-100">Completar</button>
+              </form>
+            {% endif %}
+            <button type="button" class="btn btn-outline-danger w-100"
+                    data-bs-toggle="modal" data-bs-target="#deleteModal">Eliminar</button>
+          </div>
+          <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="deleteModalLabel">Eliminar tarea</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                  ¿Seguro que quieres eliminar esta tarea? Esta acción no se puede deshacer.
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                  <form method="post" action="{% url 'delete_task' task.id %}">
+                    {% csrf_token %}<button class="btn btn-danger">Eliminar</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}

@@ -1,8 +1,27 @@
 {% extends 'base.html' %}
 {% block content %}
-<h1>{{ heading }}</h1>
-<form method="post">{% csrf_token %}
-  {{ form.as_p }}
-  <button class="btn btn-primary">Continuar</button>
-</form>
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-4">{{ heading }}</h1>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% for error in form.non_field_errors %}
+            <div class="alert alert-danger py-2">{{ error }}</div>
+          {% endfor %}
+          {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+              {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          <button class="btn btn-primary w-100">Continuar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}

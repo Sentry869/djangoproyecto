@@ -1,10 +1,9 @@
 from django.contrib.auth import login, logout
-from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
 from django.views.decorators.http import require_POST
-from .forms import TaskForm
+from .forms import TaskForm, SignupForm, LoginForm
 from .models import Task
 
 
@@ -15,7 +14,7 @@ def home(request):
 
 
 def signup(request):
-    form = UserCreationForm(request.POST if request.method == 'POST' else None)
+    form = SignupForm(request.POST if request.method == 'POST' else None)
     if request.method == 'POST' and form.is_valid():
         user = form.save()
         login(request, user)
@@ -24,8 +23,8 @@ def signup(request):
 
 
 def signin(request):
-    form = AuthenticationForm(request, data=request.POST
-                              if request.method == 'POST' else None)
+    form = LoginForm(request, data=request.POST
+                     if request.method == 'POST' else None)
     if request.method == 'POST' and form.is_valid():
         login(request, form.get_user())
         return redirect('tasks')
